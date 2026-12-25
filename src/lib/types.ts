@@ -12,6 +12,8 @@ export type Me = {
   default_courier: string;
   call_outcomes: Opt[];
   quick_notes: string[];
+  resched_reasons?: string[];
+  geo?: boolean;
   wa_confirm_text: string;
   version: string;
 };
@@ -32,6 +34,9 @@ export type Order = {
   phone_bd: string;
   alt_phone: string;
   city: string;
+  address_1?: string;
+  geo?: null | { d: number | null; t: number | null };
+  resched?: null | { ts: number; label: string; date: string; time: string; relative: string; due: boolean; note: string; count: number };
   email: string;
   address: string;
   addr_zone: string;
@@ -45,7 +50,7 @@ export type Order = {
   cod: number;
   payment: string;
   source: any;
-  courier: null | { cid: string; tracking: string; status: string; url: string; label: string; message: string; sent_at: string };
+  courier: null | { cid: string; tracking: string; status: string; url: string; label: string; message: string; sent_at: string; provider?: string; cod?: number; invoice?: string };
   confirm: any;
   call_why: any;
   call_bucket: string;

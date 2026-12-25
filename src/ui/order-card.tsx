@@ -74,6 +74,14 @@ export function useOrderActions(onChanged: (o: Order | null, msg?: string) => vo
     cancel: (o: Order) =>
       confirmAsk(`Cancel order #${o.number}?`, `${o.name} · ${money(o.total)}`, 'Cancel order', () => run('cancel', `orders/${o.id}/status`, { status: 'cancelled' })),
     note: (o: Order, text: string) => run('note', `orders/${o.id}/notes`, { text }),
+    reschedule: (o: Order, date: string, time: string, note: string) => run('resched', `orders/${o.id}/reschedule`, { date, time, note }),
+    followup: (o: Order, status = 'processing') => run('followup', `orders/${o.id}/followup`, { status }),
+    refresh: (o: Order) => run('refresh', `orders/${o.id}/refresh`, {}),
+    fraud: (o: Order) => run('fraud', `orders/${o.id}/fraud`, {}),
+    voidParcel: (o: Order) =>
+      confirmAsk(`Cancel the ${o.courier?.label || 'courier'} parcel?`, 'The parcel is cancelled and the order goes back to Processing, so you can reschedule or send it again.', 'Cancel parcel', () =>
+        run('void', `orders/${o.id}/void`, {}),
+      ),
     courier: (o: Order, courier: string, cod?: string, note?: string) =>
       confirmAsk(`Send #${o.number} to ${courier === 'carrybee' ? 'Carrybee' : 'Steadfast'}?`, `COD ${money(cod !== undefined && cod !== '' ? Number(cod) : o.cod)} · ${o.name}`, 'Send', () =>
         run('courier', `orders/${o.id}/courier`, { courier, cod_amount: cod, note }),
@@ -116,6 +124,23 @@ export function FraudLine({ o }: { o: Order }) {
   );
 }
 
+export function BigAction({ icon, label, color, bg, onPress }: { icon: any; label: string; color: string; bg: string; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={() => {
+        tap();
+        onPress();
+      }}
+      style={({ pressed }) => ({ flex: 1, height: 52, borderRadius: R.md, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', gap: 2, opacity: pressed ? 0.8 : 1 })}
+    >
+      <Ionicons name={icon} size={20} color={color} />
+      <Text maxFontSizeMultiplier={1.15} style={{ color, fontWeight: '700', fontSize: 12 }}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
 /** The big card on the Confirm screen: everything needed to confirm in one place. */
 export function ConfirmCard({ o, onChanged }: { o: Order; onChanged: (o: Order | null) => void }) {
   const { me } = useAuth();
@@ -146,17 +171,17 @@ export function ConfirmCard({ o, onChanged }: { o: Order; onChanged: (o: Order |
         </Text>
       </Pressable>
 
-      <View style={{ marginHorizontal: 16, padding: 14, borderRadius: R.md, backgroundColor: C.soft, flexDirection: 'row', alignItems: 'center' }}>
-        <Pressable onPress={() => copy(o.phone, 'Number copied')} style={{ flex: 1 }}>
+      <View style={{ marginHorizontal: 16 }}>
+        <Pressable onPress={() => copy(o.phone, 'Number copied')} style={{ paddingVertical: 12, paddingHorizontal: 14, borderRadius: R.md, backgroundColor: C.soft }}>
           <Text style={{ fontSize: 12, color: C.muted, fontWeight: '600' }}>Phone · tap to copy</Text>
           <Text selectable style={{ fontSize: 24, fontWeight: '800', color: C.ink, letterSpacing: 0.5, marginTop: 2 }}>
             {o.phone}
           </Text>
         </Pressable>
-        <Row style={{ gap: 14 }}>
-          <IconBtn icon="copy-outline" label="Copy" onPress={() => copy(o.phone, 'Number copied')} bg="#fff" />
-          <IconBtn icon="call" label="Call" onPress={() => call(o.phone)} color="#fff" bg={C.ink} />
-          <IconBtn icon="logo-whatsapp" label="WhatsApp" onPress={() => wa(o)} color="#fff" bg={C.wa} />
+        <Row style={{ marginTop: 8, gap: 8 }}>
+          <BigAction icon="copy-outline" label="Copy" color={C.ink} bg={C.soft} onPress={() => copy(o.phone, 'Number copied')} />
+          <BigAction icon="call" label="Call" color="#fff" bg={C.ink} onPress={() => call(o.phone)} />
+          <BigAction icon="logo-whatsapp" label="WhatsApp" color="#fff" bg={C.wa} onPress={() => wa(o)} />
         </Row>
       </View>
 

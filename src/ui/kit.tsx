@@ -3,6 +3,8 @@ import * as Haptics from 'expo-haptics';
 import React from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -15,6 +17,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, R, shadow, statusTone } from '../lib/theme';
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -134,7 +137,12 @@ export function Pill({ text, fg = C.muted, bg = C.soft, icon }: { text: string; 
 
 export function Chips({ items, value, onChange, counts }: { items: { key: string; label: string }[]; value: string; onChange: (k: string) => void; counts?: Record<string, number> }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 8, paddingVertical: 2 }}>
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={{ flexGrow: 0, flexShrink: 0 }}
+      contentContainerStyle={{ paddingHorizontal: 16, gap: 8, paddingVertical: 2, alignItems: 'center' }}
+    >
       {items.map((it) => {
         const on = it.key === value;
         const n = counts ? counts[it.key] : undefined;
@@ -147,10 +155,14 @@ export function Chips({ items, value, onChange, counts }: { items: { key: string
             }}
             style={[s.chip, on && { backgroundColor: C.ink, borderColor: C.ink }]}
           >
-            <Text style={{ color: on ? '#fff' : C.ink, fontWeight: '600', fontSize: 13 }}>{it.label}</Text>
+            <Text maxFontSizeMultiplier={1.15} numberOfLines={1} style={{ color: on ? '#fff' : C.ink, fontWeight: '600', fontSize: 13 }}>
+              {it.label}
+            </Text>
             {n !== undefined ? (
               <View style={{ backgroundColor: on ? 'rgba(255,255,255,.18)' : C.soft, borderRadius: 999, paddingHorizontal: 7, paddingVertical: 1, marginLeft: 6 }}>
-                <Text style={{ color: on ? '#fff' : C.muted, fontSize: 12, fontWeight: '700' }}>{n}</Text>
+                <Text maxFontSizeMultiplier={1.15} style={{ color: on ? '#fff' : C.muted, fontSize: 12, fontWeight: '700' }}>
+                  {n}
+                </Text>
               </View>
             ) : null}
           </Pressable>
@@ -221,6 +233,89 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
   );
 }
 
+/** Bottom sheet that stays above the keyboard and the phone's navigation bar. */
+export function Sheet({ visible, onClose, title, children, scroll }: { visible: boolean; onClose: () => void; title?: string; children: React.ReactNode; scroll?: boolean }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal visible={visible} transparent animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1, justifyContent: 'flex-end' }}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose}>
+          <View style={{ flex: 1, backgroundColor: 'rgba(20,18,14,.4)' }} />
+        </Pressable>
+        <View style={{ backgroundColor: '#fff', borderTopLeftRadius: 26, borderTopRightRadius: 26, maxHeight: '88%', paddingBottom: insets.bottom + 16 }}>
+          <View style={{ alignItems: 'center', paddingTop: 10 }}>
+            <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: C.line }} />
+          </View>
+          {title ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 6 }}>
+              <Text style={{ fontSize: 18, fontWeight: '800', color: C.ink, flex: 1 }}>{title}</Text>
+              <Pressable onPress={onClose} hitSlop={10} style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' }}>
+                <Ionicons name="close" size={18} color={C.muted} />
+              </Pressable>
+            </View>
+          ) : null}
+          {scroll === false ? (
+            <View style={{ paddingHorizontal: 20, paddingTop: 8 }}>{children}</View>
+          ) : (
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8 }}>
+              {children}
+            </ScrollView>
+          )}
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
+
+/** − 2 + quantity control. */
+export function Stepper({ value, onChange, min = 1 }: { value: number; onChange: (n: number) => void; min?: number }) {
+  const btn = (icon: IconName, fn: () => void, off?: boolean) => (
+    <Pressable
+      disabled={off}
+      onPress={() => {
+        tap();
+        fn();
+      }}
+      style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center', opacity: off ? 0.4 : 1 }}
+    >
+      <Ionicons name={icon} size={16} color={C.ink} />
+    </Pressable>
+  );
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      {btn('remove', () => onChange(Math.max(min, value - 1)), value <= min)}
+      <Text style={{ minWidth: 22, textAlign: 'center', fontWeight: '800', fontSize: 16, color: C.ink }}>{value}</Text>
+      {btn('add', () => onChange(value + 1))}
+    </View>
+  );
+}
+
+/** A tappable row that opens something (list menus, pickers). */
+export function MenuRow({ icon, label, value, onPress, tone }: { icon?: IconName; label: string; value?: string; onPress: () => void; tone?: string }) {
+  return (
+    <Pressable
+      onPress={() => {
+        tap();
+        onPress();
+      }}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, opacity: pressed ? 0.6 : 1 })}
+    >
+      {icon ? (
+        <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name={icon} size={18} color={tone || C.ink} />
+        </View>
+      ) : null}
+      <Text style={{ flex: 1, fontSize: 15, fontWeight: '600', color: tone || C.ink }}>{label}</Text>
+      {value ? (
+        <Text style={{ color: C.muted, maxWidth: '50%' }} numberOfLines={1}>
+          {value}
+        </Text>
+      ) : null}
+      <Ionicons name="chevron-forward" size={18} color={C.faint} />
+    </Pressable>
+  );
+}
+
 /** Small floating message at the bottom ("Copied", "Order confirmed"). */
 let toastSetter: ((m: string | null) => void) | null = null;
 export function toast(m: string) {
@@ -252,7 +347,7 @@ export const s = StyleSheet.create({
   btn: { height: 48, borderRadius: R.md, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   btnSm: { height: 38, paddingHorizontal: 12, borderRadius: R.sm },
   btnText: { fontSize: 15, fontWeight: '700' },
-  chip: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, height: 36, borderRadius: 999, backgroundColor: '#fff', borderWidth: 1, borderColor: C.line },
+  chip: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, height: 38, borderRadius: 999, backgroundColor: '#fff', borderWidth: 1, borderColor: C.line },
   label: { fontSize: 13, fontWeight: '700', color: C.muted },
   input: { backgroundColor: '#fff', borderWidth: 1, borderColor: C.line, borderRadius: R.md, paddingHorizontal: 14, minHeight: 48, fontSize: 15, color: C.ink },
   sectionTitle: { fontSize: 13, fontWeight: '800', color: C.muted, textTransform: 'uppercase', letterSpacing: 0.8 },

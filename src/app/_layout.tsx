@@ -38,6 +38,7 @@ function Gate() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="login" options={{ headerShown: false }} />
         <Stack.Screen name="order/[id]" options={{ title: 'Order' }} />
+        <Stack.Screen name="order-form" options={{ title: 'Order' }} />
         <Stack.Screen name="product/[id]" options={{ title: 'Product' }} />
         <Stack.Screen name="suppliers" options={{ title: 'Suppliers' }} />
         <Stack.Screen name="settings/index" options={{ title: 'Settings' }} />

@@ -73,12 +73,10 @@ export default function Confirm() {
         <Text style={s.h1}>Confirm</Text>
         <Text style={{ color: C.muted, marginTop: 2 }}>Call, confirm and move on. Most urgent first.</Text>
       </View>
-      <Chips items={tabs} value={tab} onChange={setTab} counts={counts} />
-      {zones.length ? (
-        <View style={{ marginTop: 8 }}>
-          <Chips items={zones} value={zone} onChange={setZone} />
-        </View>
-      ) : null}
+      <View style={{ gap: 8 }}>
+        <Chips items={tabs} value={tab} onChange={setTab} counts={counts} />
+        {zones.length ? <Chips items={zones} value={zone} onChange={setZone} /> : null}
+      </View>
       {loading ? (
         <Loading />
       ) : error ? (

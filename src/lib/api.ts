@@ -99,7 +99,7 @@ export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
       onSignedOut?.();
     }
     if (res.status === 404 && data?.code === 'rest_no_route') {
-      throw new ApiError('This website does not have the app connection yet. Update Product Glide to 1.39 or newer.', 404);
+      throw new ApiError('This website does not have the app connection yet. This needs Product Glide 1.40 or newer on the website.', 404);
     }
     throw new ApiError(data?.message || `Something went wrong (${res.status}).`, res.status);
   }

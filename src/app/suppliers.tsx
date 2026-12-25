@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Modal, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { money } from '../lib/format';
 import { C, R } from '../lib/theme';
 import { useLoad } from '../lib/use-load';
-import { Btn, Card, Chips, Empty, ErrorBox, Field, Loading, Row, Section, tap, toast } from '../ui/kit';
+import { Btn, Card, Chips, Empty, ErrorBox, Field, Loading, Row, Section, Sheet, tap, toast } from '../ui/kit';
 
 type Line = { date: string; type: 'opening' | 'in' | 'return' | 'payment' | 'sold'; text: string; qty: number; price?: number; amount: number; balance: number; note?: string; id: string };
 type Ledger = {
@@ -179,11 +179,8 @@ export default function Suppliers() {
         )}
       </ScrollView>
 
-      <Modal visible={!!open} transparent animationType="slide" onRequestClose={() => setOpen(null)}>
-        <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,.35)' }} onPress={() => setOpen(null)} />
-        <View style={{ backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 18, paddingBottom: 30 }}>
-          <Text style={{ fontSize: 18, fontWeight: '800', color: C.ink, marginBottom: 12 }}>{open?.supplier.name}</Text>
-          <View style={{ marginHorizontal: -16, marginBottom: 14 }}>
+      <Sheet visible={!!open} onClose={() => setOpen(null)} title={open?.supplier.name}>
+          <View style={{ marginHorizontal: -20, marginBottom: 14 }}>
             <Chips
               items={[
                 { key: 'in', label: 'Books in' },
@@ -196,7 +193,7 @@ export default function Suppliers() {
           </View>
           {kind !== 'payment' ? (
             <>
-              <View style={{ marginHorizontal: -16, marginBottom: 12 }}>
+              <View style={{ marginHorizontal: -20, marginBottom: 12 }}>
                 <Chips items={(open?.books || []).map((b) => ({ key: String(b.id), label: b.name }))} value={book} onChange={setBook} />
               </View>
               <Row style={{ alignItems: 'flex-start' }}>
@@ -220,8 +217,7 @@ export default function Suppliers() {
             </View>
           </Row>
           <Btn label="Add" kind="dark" loading={busy} onPress={submit} />
-        </View>
-      </Modal>
+      </Sheet>
     </>
   );
 }

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
-import { FlatList, RefreshControl, Text, TextInput, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
@@ -69,7 +69,13 @@ export default function Orders() {
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.bg }}>
       <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10 }}>
-        <Text style={s.h1}>Orders</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text style={s.h1}>Orders</Text>
+          <Pressable onPress={() => router.push('/order-form')} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.red, paddingHorizontal: 14, height: 38, borderRadius: 999, opacity: pressed ? 0.8 : 1 })}>
+            <Ionicons name="add" size={18} color="#fff" />
+            <Text maxFontSizeMultiplier={1.15} style={{ color: '#fff', fontWeight: '700' }}>New order</Text>
+          </Pressable>
+        </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderRadius: R.md, borderWidth: 1, borderColor: C.line, paddingHorizontal: 12, marginTop: 12 }}>
           <Ionicons name="search" size={18} color={C.faint} />
           <TextInput
@@ -94,12 +100,10 @@ export default function Orders() {
           ) : null}
         </View>
       </View>
-      <Chips items={tabs} value={status} onChange={setStatus} counts={counts} />
-      {zones.length ? (
-        <View style={{ marginTop: 8 }}>
-          <Chips items={zones} value={zone} onChange={setZone} />
-        </View>
-      ) : null}
+      <View style={{ gap: 8 }}>
+        <Chips items={tabs} value={status} onChange={setStatus} counts={counts} />
+        {zones.length ? <Chips items={zones} value={zone} onChange={setZone} /> : null}
+      </View>
       {loading ? (
         <Loading />
       ) : error ? (
