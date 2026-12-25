@@ -47,6 +47,10 @@
     ],
     "experiments": {
       "typedRoutes": false
+    },
+    "extra": {
+      "build": 0,
+      "updateRepo": "mdsajedulra/mozhu-admin-app"
     }
   }
 }

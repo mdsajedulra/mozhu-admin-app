@@ -2,6 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
 import { Alert, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { toast } from '../../ui/kit';
+import { BUILD, checkUpdate, installUpdate, VERSION } from '../../lib/update';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../lib/auth';
 import { C } from '../../lib/theme';
@@ -68,10 +70,35 @@ export default function More() {
           </Card>
         </Section>
 
+        <Section title="App">
+          <Card style={{ paddingVertical: 4 }}>
+            <Item
+              icon="arrow-down-circle-outline"
+              title="Check for updates"
+              sub={`This app: ${VERSION}${BUILD ? ' · build ' + BUILD : ''}`}
+              onPress={async () => {
+                try {
+                  const up = await checkUpdate(true);
+                  if (!up) {
+                    toast('You have the newest version.');
+                    return;
+                  }
+                  Alert.alert('New version ready', `${up.version} (${(up.size / 1048576).toFixed(0)} MB). It downloads now, then Android asks you to install it.`, [
+                    { text: 'Not now', style: 'cancel' },
+                    { text: 'Update', onPress: () => installUpdate(up) },
+                  ]);
+                } catch (e: any) {
+                  toast(e.message);
+                }
+              }}
+            />
+          </Card>
+        </Section>
+
         <Card style={{ paddingVertical: 4 }}>
           <Item icon="log-out-outline" title="Sign out" onPress={out} danger />
         </Card>
-        <Text style={{ color: C.faint, textAlign: 'center', marginTop: 20, fontSize: 12 }}>Store Admin · Product Glide {me?.version}</Text>
+        <Text style={{ color: C.faint, textAlign: 'center', marginTop: 20, fontSize: 12 }}>Store Admin {VERSION}{BUILD ? ' (' + BUILD + ')' : ''} · Product Glide {me?.version}</Text>
       </ScrollView>
     </SafeAreaView>
   );

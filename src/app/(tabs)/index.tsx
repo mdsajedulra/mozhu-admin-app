@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import React from 'react';
 import { Image, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { UpdateBanner } from '../../ui/update-banner';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { cleanLabel, money } from '../../lib/format';
@@ -44,6 +45,7 @@ export default function Home() {
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={C.red} />}>
+        <UpdateBanner style={{ marginBottom: 16 }} />
         <Row style={{ marginBottom: 18 }}>
           {me?.site.logo || me?.site.icon ? (
             <Image source={{ uri: me?.site.icon || me?.site.logo }} style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: '#fff' }} />

@@ -40,6 +40,10 @@ jobs:
       - name: Typecheck
         run: npx tsc --noEmit
 
+      - name: Stamp the build number
+        run: |
+          node -e "const f='app.json';const j=JSON.parse(require('fs').readFileSync(f));j.expo.extra=j.expo.extra||{};j.expo.extra.build=Number(process.env.GITHUB_RUN_NUMBER);j.expo.android.versionCode=Number(process.env.GITHUB_RUN_NUMBER);require('fs').writeFileSync(f,JSON.stringify(j,null,2))"
+
       - name: Generate the Android project
         run: npx expo prebuild --platform android --no-install
         env:
