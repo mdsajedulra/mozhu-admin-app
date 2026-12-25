@@ -105,3 +105,9 @@ export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
   }
   return data as T;
 }
+
+/** Full URL of an app route plus the sign-in header, for images that need it. */
+export function authedSource(path: string): { uri: string; headers: Record<string, string> } | null {
+  if (!session) return null;
+  return { uri: `${session.site}/wp-json/product-glide/v1/app/${path}`, headers: { 'X-PG-Token': session.token } };
+}

@@ -14,6 +14,8 @@ export type Me = {
   quick_notes: string[];
   resched_reasons?: string[];
   geo?: boolean;
+  whatsapp?: boolean;
+  wa_unread?: number;
   wa_confirm_text: string;
   version: string;
 };
@@ -84,4 +86,18 @@ export type Product = {
   description?: string;
   categories?: number[];
   gallery?: { id: number; url: string }[];
+};
+
+export type WaContact = { phone: string; name: string; preview: string; dir: string; unread: number; has_wa: number | null; order: number; onum: string; ostatus: string; oslug: string; ts: number; when: string; open: boolean };
+export type WaMessage = { id: number; dir: 'in' | 'out'; type: string; body: string; media: number; mime: string; filename: string; template: string; status: string; error: string; by: string; order: number; ts: number; time: string; day: string };
+export type WaThread = {
+  contact: WaContact;
+  messages: WaMessage[];
+  states: { id: string; status: string; error: string }[];
+  window: number;
+  orders: { id: number; number: string; status: string; slug: string; total: number; date: string; items: string }[];
+  profile: { orders: number; delivered: number; cancelled: number; spent: number; score: number | null };
+  quick: string[];
+  maps: { id: number; name: string; trigger: string }[];
+  unread: number;
 };

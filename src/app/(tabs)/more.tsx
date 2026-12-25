@@ -54,9 +54,10 @@ export default function More() {
           </Row>
         </Card>
 
-        {me?.can.suppliers || me?.can.settings ? (
+        {me?.can.suppliers || me?.can.settings || (me?.can.products && me?.whatsapp) ? (
           <Section title="Store">
             <Card style={{ paddingVertical: 4 }}>
+              {me?.can.products && me?.whatsapp ? <Item icon="book-outline" title="Products" sub="Prices, stock, photos" onPress={() => router.push('/(tabs)/products')} /> : null}
               {me?.can.suppliers ? <Item icon="people-outline" title="Suppliers" sub="Who you owe, deliveries and payments" onPress={() => router.push('/suppliers')} /> : null}
               {me?.can.settings ? <Item icon="settings-outline" title="Settings" sub="Delivery charges, confirmation, WhatsApp, banner, links" onPress={() => router.push('/settings')} /> : null}
             </Card>
